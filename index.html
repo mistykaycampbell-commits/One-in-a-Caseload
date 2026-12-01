@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One in a Caseload</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: energetic classroom game show, practitioner language, fast and loud but accurate.
+   IDEA: a caseload of seven case files; the rarer your correct answer, the deeper the file you pull.
+   PICTURE: the game board itself: prompt card, big timer ring, seven file tabs that stamp with your tier.
+   COLOUR and TYPE: KU navy field, white cards, crimson for the top tier and the clock; Cambria titles, Source Sans 3 body.
+   LAYOUT: one centered game housing; tabs on top, prompt card, answer row, reveal panel; stacks on phones. */
+:root{color-scheme:light dark;
+--bg:light-dark(#0051BA,#07193a);--field:light-dark(#003f91,#0b2552);--card:light-dark(#ffffff,#10224a);
+--ink:light-dark(#0f1b33,#eef3ff);--soft:light-dark(#4a5a78,#b8c6e6);--line:light-dark(#d5deef,#2a3f6e);
+--on:#ffffff;--red:#E8000D;--redtext:light-dark(#b8000a,#ff6b72);--chip:light-dark(#eef3fb,#17305f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:Cambria,"Cambria Math",Georgia,serif;line-height:1.08;text-wrap:balance;margin:0}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:10px;border:2px solid transparent;padding:8px 18px;font-weight:700}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #ffd34d;outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:clamp(18px,3vw,40px) max(4vw,14px) 48px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;color:var(--on);margin-bottom:18px}
+.top h1{font-size:clamp(30px,5vw,48px)}
+.top p{margin:4px 0 0;opacity:.9}
+.ghost{background:transparent;color:var(--on);border-color:rgba(255,255,255,.55)}
+.go{background:var(--red);color:#fff}
+.go:hover{filter:brightness(1.08)}
+.plain{background:var(--chip);color:var(--ink);border-color:var(--line)}
+.card{background:var(--card);border-radius:18px;padding:clamp(18px,3vw,34px);box-shadow:0 14px 0 var(--field),0 18px 40px rgba(0,0,0,.25)}
+.tabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:-6px;padding:0 10px}
+.tab{background:rgba(255,255,255,.18);color:var(--on);border-radius:10px 10px 0 0;padding:6px 4px 12px;text-align:center;font-size:13px;font-weight:700;line-height:1.2}
+.tab.now{background:var(--card);color:var(--ink)}
+.tab b{display:block;font-size:18px}
+.tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:18px 0}
+.tier{border-radius:12px;padding:10px 12px;color:#fff;font-size:14px;line-height:1.3}
+.tier strong{display:block;font-size:16px}
+.t0{background:#5b6b86}.t1{background:#2f7d8c}.t2{background:#1f6fd1}.t3{background:#0b3d91}.t4{background:#5a1a8c}.t5{background:var(--red)}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:14px 0 8px}
+.how div{background:var(--chip);border-radius:12px;padding:12px 14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+label.sel{display:flex;gap:8px;align-items:center;font-weight:600}
+select,input[type=text]{font:inherit;font-size:18px;min-height:48px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px}
+.play{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:20px;align-items:center}
+.cat{color:var(--redtext);font-weight:800;font-size:15px;margin:0 0 6px}
+.prompt{font-size:clamp(26px,4vw,38px)}
+.hint{color:var(--soft);margin:8px 0 0}
+.ring{width:120px;height:120px;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring span{position:absolute;inset:0;display:grid;place-items:center;font:800 34px "Source Sans 3",sans-serif}
+.ans{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.ans input{flex:1 1 260px}
+.reveal{margin-top:22px;border-top:2px dashed var(--line);padding-top:20px}
+.badge{display:inline-flex;align-items:baseline;gap:10px;color:#fff;border-radius:12px;padding:10px 16px;font-weight:800;font-size:20px}
+.badge small{font-size:15px;font-weight:600;opacity:.95}
+.miss{background:#6b7280}
+.why{margin:12px 0}
+.deeper{list-style:none;padding:0;margin:10px 0;display:grid;gap:8px}
+.deeper li{background:var(--chip);border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start}
+.pill{color:#fff;border-radius:8px;padding:2px 8px;font-weight:800;font-size:14px;white-space:nowrap}
+.call{background:var(--chip);border:2px solid var(--line);border-radius:12px;padding:12px;margin:12px 0}
+.call p{margin:0 0 8px;font-weight:600}
+.call .row button{min-height:40px;padding:6px 12px;font-size:15px;color:#fff}
+.score{font-size:clamp(52px,9vw,88px);font-family:Cambria,Georgia,serif;font-weight:700;line-height:1;color:var(--redtext)}
+.sum{list-style:none;padding:0;margin:16px 0;display:grid;gap:8px}
+.sum li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:10px 12px;background:var(--chip);border-radius:10px}
+details.key{margin-top:26px;color:var(--on)}
+details.key>summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.keyp{background:var(--card);color:var(--ink);border-radius:12px;padding:14px 16px;margin:10px 0}
+.keyp h3{font-size:20px;margin-bottom:8px}
+.keyp ul{margin:0;padding-left:0;list-style:none;display:grid;gap:4px}
+.foot{color:var(--on);opacity:.85;font-size:14px;margin-top:20px}
+.pop{animation:pop .45s ease-out}
+@keyframes pop{0%{transform:scale(.7);opacity:0}70%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}}
+@media(max-width:600px){.play{grid-template-columns:1fr}.ring{width:90px;height:90px;order:-1}.ring span{font-size:26px}.tab{font-size:11px;padding:4px 2px 10px}.tab b{font-size:14px}.tabs{padding:0 4px;gap:3px}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div><h1>One in a Caseload</h1><p>Alternatives to incarceration, rare-answer edition. Obvious answers score. Deep cuts score big.</p></div>
+    <button class="ghost" id="homeBtn" type="button">New dive</button>
+  </header>
+  <div class="tabs" id="tabs" aria-hidden="true"></div>
+  <main class="card" id="stage" aria-live="polite"></main>
+  <details class="key" id="key"><summary>Instructor answer key (all prompts and accepted answers)</summary><div id="keyBody"></div></details>
+  <p class="foot">Inspired by the rare-answer trivia format. Answer bank is a starting set; use the Instructor call buttons to accept good answers it misses. Built for KU Criminal Justice.</p>
+</div>
+<script>
+{
+const TIERS=[
+ {n:"Intake",p:10,d:"The answer everyone gives first."},
+ {n:"Everyone's Curveball",p:15,d:"Feels clever, but the whole room thought of it."},
+ {n:"Working Knowledge",p:30,d:"Solid answer past the obvious."},
+ {n:"Field Notes",p:60,d:"Uncommon, and a practitioner would nod."},
+ {n:"Deep Case File",p:85,d:"Specialized. You did the reading."},
+ {n:"One in a Caseload",p:100,d:"The rarest, most satisfying pull."}];
+const A=(t,n,k,x)=>({t,n,k,x});
+const BANK=[
+{c:"Restorative justice",q:"Name a restorative justice practice or process.",a:[
+A(0,"Victim-offender mediation",["victim offender mediation","vom","mediation","victim offender dialogue"],"The best-known RJ model: a trained facilitator brings the harmed person and the person responsible together to talk about the harm and repair."),
+A(0,"Restorative circles",["circle","circles","restorative circle","talking circle","restorative circles"],"Circles put everyone affected in a shared space with a talking piece and a keeper."),
+A(0,"Apology",["apology","apology letter","letter of apology"],"A core reparative act, often one outcome of a larger RJ process."),
+A(1,"Family group conferencing",["family group conferencing","family group conference","fgc"],"New Zealand built it into youth justice law in 1989, drawing on Maori practice. It is the textbook example, so lots of people reach for it."),
+A(2,"Sentencing circles",["sentencing circle","sentencing circles"],"Community members, the judge, victim and defendant sit in circle to shape a sentence recommendation."),
+A(2,"Peacemaking circles",["peacemaking circle","peacemaking circles"],"Rooted in Indigenous practice and popularized in the U.S. by trainers such as Kay Pranis."),
+A(2,"Community reparative boards",["reparative board","reparative boards","community reparative board","community restorative board","restorative board"],"Vermont's reparative probation boards (1990s) have trained volunteers meet with people on probation to agree on repair."),
+A(3,"Victim impact panels",["victim impact panel","victim impact panels","impact panel","mad panel","madd panel"],"Survivors speak to groups of people convicted of similar offenses, common with DUI. Not a direct dialogue between the two parties."),
+A(3,"Circles of Support and Accountability",["circles of support and accountability","cosa","circle of support"],"Started in Ontario in 1994: volunteers surround a person returning from prison after a sexual offense with support and accountability."),
+A(3,"Police-led conferencing",["police led conferencing","police conferencing","restorative conferencing","conferencing"],"Police facilitate a scripted conference instead of formal charging."),
+A(4,"Surrogate dialogue",["surrogate dialogue","surrogate victim","surrogate"],"When the actual parties cannot or will not meet, a victim meets with an unrelated offender of a similar crime, or the reverse."),
+A(4,"Victim offender dialogue in crimes of severe violence",["severe violence","texas vod","victim offender dialogue severe violence","vod"],"Victim-initiated, months of preparation, often inside prison. Texas launched a statewide program in the 1990s."),
+A(5,"Wagga Wagga model",["wagga wagga","wagga"],"Named for the New South Wales town where police began scripted family conferences in the early 1990s. It shaped conferencing worldwide.")]},
+{c:"Parole and probation",q:"Name a common condition of probation or parole.",a:[
+A(0,"Drug testing",["drug test","drug testing","ua","urinalysis","urine test","drug screen"],"Among the most common conditions, and among the most common technical violations."),
+A(0,"Report to your officer",["report","reporting","check in","check ins","meet with officer","meet with po","report to po","report to officer"],"Regular reporting is the backbone of supervision."),
+A(0,"Obey all laws",["no new crimes","obey laws","obey all laws","stay out of trouble","no new offenses"],"The standard first condition everywhere."),
+A(0,"Curfew",["curfew"],"Common, especially for juveniles and higher-risk adults."),
+A(1,"Electronic monitoring",["ankle monitor","ankle bracelet","electronic monitoring","gps","gps monitor","em"],"Feels like the edgy pick, but it is everyone's second answer."),
+A(2,"Maintain employment",["employment","get a job","keep a job","maintain employment","work"],"Employment conditions assume access to jobs that many people on supervision struggle to get."),
+A(2,"Pay restitution, fines, or fees",["restitution","fines","fees","pay fees","court costs","supervision fees"],"Money conditions can trap people with low incomes; see Bearden v. Georgia."),
+A(2,"Community service",["community service","community service hours"],"Unpaid work hours as a condition or sanction."),
+A(2,"No contact with the victim",["no contact","no contact order","no contact with victim","stay away from victim"],"A key victim-safety condition."),
+A(2,"Travel restrictions",["travel","travel restriction","stay in state","do not leave the state","stay in county","travel permit"],"Leaving the district usually requires permission; crossing state lines brings in the Interstate Compact."),
+A(3,"Consent to search",["search","warrantless search","search condition","fourth amendment waiver","consent to search","home visits"],"Search conditions were upheld in U.S. v. Knights (2001) and Samson v. California (2006)."),
+A(3,"No firearms",["no firearms","no guns","no weapons","firearm"],"Federal law already bars firearm possession for people with felony convictions."),
+A(3,"Complete treatment or counseling",["treatment","counseling","substance abuse treatment","therapy","classes","anger management","batterer intervention"],"Treatment conditions work best when matched to assessed needs (responsivity)."),
+A(3,"No alcohol",["no alcohol","no drinking","alcohol"],"Often paired with testing."),
+A(4,"Continuous alcohol monitoring",["scram","alcohol monitor","alcohol bracelet","transdermal"],"Transdermal ankle devices like SCRAM detect alcohol through the skin."),
+A(4,"Ignition interlock",["ignition interlock","interlock","breathalyzer in car","blow and go"],"A breath-testing device wired into the vehicle, common for DUI."),
+A(4,"No association with people with felony records",["no association","association","associate with felons","no contact with felons","known felons"],"A standard condition that collides with reality when family members have records."),
+A(5,"Polygraph examinations",["polygraph","lie detector"],"Used in some sex-offense supervision models as part of a containment approach.")]},
+{c:"Problem-solving courts",q:"Name a type of specialty or problem-solving court.",a:[
+A(0,"Drug court",["drug court","drug courts","adult drug court"],"The first U.S. drug court opened in Miami-Dade in 1989."),
+A(0,"Mental health court",["mental health court","mh court"],"Diverts people with serious mental illness into supervised treatment."),
+A(1,"Veterans treatment court",["veterans court","veterans treatment court","vet court","veteran court"],"Buffalo, NY opened the first in 2008. Great court, very popular answer."),
+A(2,"DUI court",["dui court","dwi court","owi court","sobriety court"],"Targets repeat impaired drivers."),
+A(2,"Domestic violence court",["domestic violence court","dv court","family violence court"],"Integrated dockets with a focus on victim safety and offender accountability."),
+A(2,"Family treatment court",["family drug court","family treatment court","dependency drug court"],"Parents in child welfare cases get treatment to support reunification."),
+A(2,"Juvenile drug court",["juvenile drug court","juvenile treatment court","teen drug court"],"Adapted for adolescents and their families."),
+A(3,"Reentry court",["reentry court","re entry court"],"A judge oversees the return from prison, often alongside parole."),
+A(3,"Community court",["community court","midtown community court","red hook"],"Neighborhood-based courts for low-level offenses with on-site services. Midtown Manhattan's opened in 1993."),
+A(3,"Homeless court",["homeless court"],"Resolves minor citations and warrants for people experiencing homelessness, often held at shelters."),
+A(4,"Human trafficking intervention court",["human trafficking court","trafficking court","human trafficking intervention court","prostitution court"],"Treats people arrested for prostitution as potential trafficking victims."),
+A(4,"Opioid intervention court",["opioid court","opioid intervention court"],"Moves people into treatment within hours of arrest. Buffalo, NY launched the model in 2017."),
+A(4,"Gambling treatment court",["gambling court","gambling treatment court"],"Rare; addresses offenses tied to gambling disorder."),
+A(5,"Tribal Healing to Wellness Court",["healing to wellness","wellness court","tribal court","tribal drug court","healing to wellness court"],"Tribal courts that blend drug court structure with community and cultural healing."),
+A(5,"HOPE probation",["hope","hope court","hawaii hope","swift and certain","swift certain fair"],"Judge Steven Alm's 2004 Hawaii program: swift, certain, modest sanctions. Replications have shown mixed results.")]},
+{c:"Intermediate sanctions",q:"Name a sanction that sits between regular probation and prison.",a:[
+A(0,"House arrest",["house arrest","home confinement","home detention"],"Confines the person to home except for approved activities."),
+A(0,"Electronic monitoring",["ankle monitor","electronic monitoring","gps","em","ankle bracelet"],"Often paired with house arrest."),
+A(0,"Community service",["community service"],"Unpaid work as punishment and repair."),
+A(1,"Boot camp",["boot camp","shock incarceration","boot camps"],"The classic curveball. Research has generally found boot camps alone do not reduce recidivism."),
+A(2,"Intensive supervision probation",["intensive supervision","isp","intensive probation","intensive supervised probation"],"Smaller caseloads and more contact. More contact without treatment tends to catch more violations without reducing reoffending."),
+A(2,"Day reporting center",["day reporting","day reporting center","drc"],"People report daily for check-ins, testing, and services."),
+A(2,"Fines",["fine","fines"],"The most common criminal sanction in many countries."),
+A(3,"Residential community corrections",["halfway house","residential community corrections","residential center","community corrections center","rrc","residential reentry center"],"Live-in facilities where people work in the community and return at night."),
+A(3,"Work release",["work release"],"Leave the facility for work and return afterward."),
+A(3,"Shock probation",["shock probation","shock parole"],"A short jail or prison stay, then release to probation."),
+A(4,"Split sentence",["split sentence","split sentencing"],"Part custody, part community supervision, in one sentence."),
+A(4,"Intermittent confinement",["weekend jail","weekends in jail","intermittent confinement","weekender"],"Serve time on weekends or nights while keeping a job."),
+A(5,"Day fines",["day fine","day fines","unit fines","structured fines"],"Fines scaled to daily income, common in Europe. Vera tested them on Staten Island in the late 1980s.")]},
+{c:"Community corrections roles",q:"Name a job or role in community corrections.",a:[
+A(0,"Probation officer",["probation officer","po","probation"],"The workhorse of community corrections."),
+A(0,"Parole officer",["parole officer","parole agent"],"Supervises people released from prison."),
+A(1,"Case manager",["case manager","caseworker","case worker"],"Everybody's second pick."),
+A(2,"Intensive supervision officer",["intensive supervision officer","iso","community corrections officer","surveillance officer"],"Kansas community corrections uses the ISO title for officers supervising higher-risk adults and youth."),
+A(2,"Treatment provider",["counselor","treatment provider","therapist","substance abuse counselor","clinician"],"Contracted or in-house providers deliver the programming conditions require."),
+A(2,"Parole board member",["parole board","parole board member","parole commissioner","prisoner review board"],"Decides release in discretionary-release states."),
+A(3,"Pretrial services officer",["pretrial officer","pretrial services","pretrial services officer"],"Assesses and supervises people awaiting trial."),
+A(3,"Peer support specialist",["peer mentor","peer support","peer support specialist","peer specialist","peer navigator","credible messenger"],"People with lived experience of incarceration or recovery working as staff. A fast-growing workforce."),
+A(3,"Reentry coordinator",["reentry coordinator","reentry specialist","reentry navigator","transition specialist"],"Plans release with the person before the gate opens."),
+A(3,"Post-conviction victim advocate",["victim advocate","victim services","victim liaison","post conviction advocate"],"Notifies victims of release and violations and supports safety planning."),
+A(4,"Presentence investigator",["presentence investigator","psi writer","presentence investigation","psi"],"Writes the report judges use at sentencing."),
+A(4,"Interstate Compact administrator",["interstate compact","icaos","compact administrator","interstate compact administrator"],"Manages transfers of supervision between states."),
+A(5,"Revocation hearing officer",["hearing officer","revocation hearing officer","administrative law judge","hearing examiner"],"Runs the preliminary and final revocation hearings that Morrissey v. Brewer requires.")]},
+{c:"Revocation",q:"Name a reason someone's probation or parole could be revoked.",a:[
+A(0,"New arrest or crime",["new crime","new arrest","arrest","new charge","committing a crime","new offense"],"A new law violation is the clearest revocation trigger."),
+A(0,"Failed drug test",["failed drug test","dirty ua","positive drug test","drugs","drug use","dirty test"],"A leading technical violation."),
+A(0,"Missed appointments",["missed appointment","missing appointments","not reporting","failure to report","missed check in"],"Often tied to transportation, work schedules, or childcare."),
+A(1,"Absconding",["absconding","abscond","running","fleeing","disappearing"],"The vocabulary word everyone is proud of."),
+A(2,"Curfew violation",["curfew","curfew violation","breaking curfew"],"A common technical violation."),
+A(2,"Leaving the jurisdiction",["leaving the state","leaving state","out of state","leaving jurisdiction","travel without permission"],"Unauthorized travel."),
+A(2,"Contact with the victim",["contact with victim","contacting victim","victim contact","violating no contact"],"Treated seriously because it signals risk to the victim."),
+A(2,"Not paying fines or fees",["not paying","nonpayment","failure to pay","unpaid fees","not paying restitution"],"Courts must ask whether nonpayment was willful before revoking (Bearden v. Georgia, 1983)."),
+A(3,"Technical violation",["technical violation","technical violations","technicals"],"Rule violations that are not new crimes. CSG Justice Center research found supervision violations drive a large share of state prison admissions."),
+A(3,"Failing to complete treatment",["failure to complete treatment","quitting treatment","not completing treatment","dropping out of treatment","unsuccessful discharge"],"Often tied to waitlists, cost, or a poor program fit."),
+A(3,"Possessing a firearm",["firearm","gun","weapon","possessing a gun"],"A serious violation and often a new crime."),
+A(4,"Associating with others on supervision",["associating with felons","association","hanging out with felons","known felons"],"Hard to avoid in neighborhoods with high incarceration rates."),
+A(5,"Losing housing approval",["address change","unapproved residence","moving without permission","losing housing","homelessness"],"Moving without approval, or losing approved housing, can trigger a violation. Housing instability becomes a supervision problem.")]},
+{c:"Supreme Court",q:"Name a U.S. Supreme Court case about probation, parole, or community supervision.",a:[
+A(0,"Morrissey v. Brewer (1972)",["morrissey","morrissey v brewer"],"Parolees facing revocation get due process: a preliminary hearing and a final revocation hearing."),
+A(0,"Gagnon v. Scarpelli (1973)",["gagnon","scarpelli","gagnon v scarpelli"],"Extends Morrissey to probation; the right to counsel is decided case by case."),
+A(2,"Bearden v. Georgia (1983)",["bearden","bearden v georgia"],"No revoking probation for failure to pay without asking whether the failure was willful and considering alternatives."),
+A(2,"Griffin v. Wisconsin (1987)",["griffin","griffin v wisconsin"],"Upheld a warrantless search of a probationer's home on reasonable grounds."),
+A(3,"Samson v. California (2006)",["samson","samson v california"],"Upheld suspicionless searches of parolees."),
+A(3,"United States v. Knights (2001)",["knights","us v knights","united states v knights"],"Upheld a warrantless search of a probationer, based on reasonable suspicion, under a search condition."),
+A(3,"Minnesota v. Murphy (1984)",["minnesota v murphy","murphy"],"Probationers need not get Miranda warnings during a routine meeting with their officer."),
+A(4,"Greenholtz v. Inmates of Nebraska (1979)",["greenholtz"],"There is no constitutional right to parole release."),
+A(4,"Pennsylvania Board of Probation and Parole v. Scott (1998)",["scott","pennsylvania board","pa board v scott"],"The exclusionary rule does not apply at parole revocation hearings."),
+A(4,"Black v. Romano (1985)",["black v romano","romano"],"Judges need not explicitly consider alternatives to incarceration on the record before revoking probation."),
+A(5,"Mempa v. Rhay (1967)",["mempa","mempa v rhay"],"Right to counsel at a probation revocation where sentencing had been deferred. The earliest case here, and the one almost no one remembers.")]},
+{c:"Reentry",q:"Name a barrier people face when coming home from prison or jail.",a:[
+A(0,"Finding a job",["job","jobs","employment","finding a job","work"],"The barrier everyone names first, for good reason."),
+A(0,"Housing",["housing","finding housing","place to live","homelessness","shelter"],"Landlord screening and family housing rules both get in the way."),
+A(0,"Stigma",["stigma","discrimination","labeling"],"Labeling theory meets the rental application."),
+A(1,"Background checks",["background check","background checks","criminal record","record","the box"],"True, and the whole class thought of it."),
+A(2,"Transportation",["transportation","no car","no license","bus","rides"],"Supervision, work, and treatment rarely share a bus line."),
+A(2,"ID and documents",["id","identification","birth certificate","social security card","documents","state id"],"Without ID it is hard to work, rent, or open a bank account."),
+A(2,"Substance use and relapse",["relapse","addiction","substance use","overdose"],"Overdose risk spikes in the first weeks after release."),
+A(2,"Mental health care",["mental health","mental illness","mental health care"],"Continuity of care often breaks at the gate."),
+A(2,"Family reunification",["family","reunification","custody","children","family reconnection"],"Relationships changed while the person was away."),
+A(3,"Voting restrictions",["voting","disenfranchisement","felony disenfranchisement","right to vote"],"Rules vary widely by state."),
+A(3,"Occupational licensing bans",["occupational licensing","licensing","licenses","professional license"],"Many licensed jobs, from barbering to nursing, screen out people with records."),
+A(3,"Court debt",["court debt","fines and fees","legal financial obligations","lfos","debt"],"Legal financial obligations follow people home."),
+A(3,"Child support arrears",["child support","arrears","child support arrears"],"Support orders often kept accruing during incarceration."),
+A(3,"Public housing restrictions",["public housing","section 8","hud","housing authority"],"Housing authorities can screen out applicants with certain records."),
+A(4,"SNAP and TANF drug felony ban",["snap","tanf","food stamps","welfare ban","drug felony ban"],"The 1996 welfare law allowed a lifetime ban; most states have since modified or opted out."),
+A(4,"Driver's license suspension",["license suspension","suspended license","drivers license","driver s license"],"Often suspended for unpaid fines or child support."),
+A(4,"Digital literacy",["digital literacy","technology","smartphone","online applications","computer skills"],"Coming home after a long sentence to online-only job and benefit applications."),
+A(5,"The Medicaid inmate exclusion",["medicaid","medicaid inmate exclusion","health insurance","inmate exclusion","1115 waiver"],"Federal Medicaid generally cannot pay for care during incarceration, so coverage gaps open at release. New reentry waivers are starting to close that gap."),
+A(5,"Gate money",["gate money","release money","release funds"],"The small sum some systems hand people at release. It rarely covers a week.")]},
+{c:"Diversion",q:"Name a program or strategy that keeps people out of jail or court altogether.",a:[
+A(0,"Diversion",["diversion","pretrial diversion","diversion program"],"The umbrella term, so it is the most common answer."),
+A(0,"Pretrial release",["bail reform","pretrial release","release on recognizance","ror","own recognizance","cash bail reform"],"Release without money bail."),
+A(1,"Crisis Intervention Teams",["cit","crisis intervention team","crisis intervention training","crisis intervention"],"Memphis model officer training. The go-to answer for anyone who has taken a policing class."),
+A(2,"Deferred prosecution",["deferred prosecution","deferred adjudication","deferred judgment"],"Complete conditions and the charge is dismissed."),
+A(2,"Citation in lieu of arrest",["citation","cite and release","citation in lieu of arrest","notice to appear"],"A ticket instead of a booking."),
+A(2,"Co-responder teams",["co responder","coresponder","co responder team","social worker with police"],"Mental health clinicians ride with or respond alongside police."),
+A(2,"Restorative justice diversion",["restorative justice","rj diversion","restorative diversion"],"RJ before a charge is filed."),
+A(3,"LEAD",["lead","law enforcement assisted diversion","let everyone advance with dignity"],"Seattle, 2011: officers refer people to case management instead of booking."),
+A(3,"CAHOOTS",["cahoots"],"Eugene, Oregon's unarmed crisis response, running since 1989."),
+A(3,"Crisis stabilization centers",["crisis center","stabilization center","crisis stabilization","sobering center","receiving center"],"A place for police to bring people other than jail or the ER."),
+A(3,"Teen court",["teen court","youth court","peer court"],"Young people serve as jurors and attorneys for their peers."),
+A(4,"Sequential Intercept Model",["sequential intercept","sim","intercept 0","intercept zero","intercept 1"],"Maps points from community crisis to reentry where people can be diverted."),
+A(4,"Denver STAR",["star","star program","denver star","support team assisted response"],"Denver's civilian responders for behavioral health calls, launched in 2020."),
+A(4,"Police deflection",["deflection","pre arrest deflection","pre arrest diversion"],"Connects people to treatment before any arrest."),
+A(5,"The Angel Program (PAARI)",["angel program","paari","gloucester","police assisted addiction and recovery initiative"],"Gloucester, Massachusetts, 2015: walk into the police station with drugs, ask for help, get treatment instead of charges.")]},
+{c:"Evidence-based practice",q:"Name an evidence-based principle, tool, or program in community supervision.",a:[
+A(0,"Risk assessment",["risk assessment","risk assessments","risk tool","risk needs assessment"],"The front door of evidence-based supervision."),
+A(0,"Cognitive behavioral therapy",["cbt","cognitive behavioral","cognitive behavioral therapy","cognitive behavioural"],"The core intervention family for changing thinking that supports offending."),
+A(1,"Motivational interviewing",["motivational interviewing","mi"],"Excellent answer. Also the one every training brochure names."),
+A(2,"Risk-Need-Responsivity",["rnr","risk need responsivity","risk needs responsivity","risk principle","need principle","responsivity"],"Andrews and Bonta: match intensity to risk, target criminogenic needs, deliver in a way the person can use."),
+A(2,"LSI-R",["lsi r","lsir","lsi","level of service inventory","ls cmi"],"A widely used risk and need instrument; Kansas community corrections uses the LSI-R."),
+A(2,"Graduated sanctions",["graduated sanctions","graduated responses","sanctions grid","response grid"],"Proportionate, predictable responses to violations."),
+A(2,"Incentives and positive reinforcement",["incentives","positive reinforcement","rewards","praise"],"Reinforcing progress, not just punishing slips."),
+A(3,"Criminogenic needs (the Central Eight)",["criminogenic needs","central eight","central 8","big four","criminogenic"],"Antisocial history, attitudes, associates, and personality pattern lead the list."),
+A(3,"EPICS",["epics","effective practices in community supervision"],"University of Cincinnati model for structuring officer and client sessions."),
+A(3,"Core correctional practices",["core correctional practices","ccp"],"Skills like modeling, effective reinforcement, and problem solving."),
+A(3,"ORAS",["oras","ohio risk assessment system"],"A public-domain risk assessment suite from Ohio."),
+A(4,"Thinking for a Change",["thinking for a change","t4c"],"National Institute of Corrections cognitive behavioral curriculum."),
+A(4,"Moral Reconation Therapy",["mrt","moral reconation therapy","moral reconation"],"Step-based cognitive behavioral program widely used in corrections."),
+A(4,"Dosage",["dosage","dosage hours","treatment dosage","200 hours"],"Higher-risk people need more intervention hours; research often cites 200 or more for high risk."),
+A(5,"The 4:1 ratio",["4 to 1","4 1","four to one","4 1 ratio","four to one ratio"],"Roughly four reinforcers for every sanction is associated with better supervision outcomes."),
+A(5,"STARR",["starr","staff training aimed at reducing re arrest","staff training aimed at reducing rearrest"],"The federal probation system's officer skills model.")]},
+{c:"History",q:"Name a person who shaped probation, parole, or restorative justice.",a:[
+A(0,"John Augustus",["john augustus","augustus"],"Boston shoemaker who began bailing out and supervising people in 1841. The father of probation."),
+A(1,"Alexander Maconochie",["maconochie","alexander maconochie"],"Ran Norfolk Island with his mark system in the 1840s. The famous father-of-parole answer."),
+A(2,"Walter Crofton",["crofton","walter crofton","irish system"],"His Irish system used tickets of leave and supervision after release."),
+A(2,"Howard Zehr",["zehr","howard zehr"],"Changing Lenses (1990) helped launch restorative justice as a field."),
+A(3,"Zebulon Brockway",["brockway","zebulon brockway","elmira"],"Ran New York's Elmira Reformatory (1876) with indeterminate sentences and parole."),
+A(3,"Kay Pranis",["pranis","kay pranis"],"Minnesota's restorative justice planner and a leading voice on peacemaking circles."),
+A(3,"John Braithwaite",["braithwaite","john braithwaite","reintegrative shaming"],"Theory of reintegrative shaming, a pillar of conferencing."),
+A(4,"Judge Barry Stuart",["barry stuart","stuart","judge stuart"],"Yukon judge whose 1992 decision in R. v. Moses brought sentencing circles into the courtroom."),
+A(4,"Matthew Davenport Hill",["matthew davenport hill","davenport hill"],"English judge who released young offenders to responsible guardians in the 1840s, an early probation model."),
+A(5,"Mark Yantzi",["yantzi","mark yantzi","kitchener","elmira case"],"Ontario probation officer who in 1974 had two young men meet the people whose property they vandalized. Often called the first modern victim-offender reconciliation case.")]},
+{c:"Money",q:"Name something a person on supervision may have to pay for.",a:[
+A(0,"Fines",["fine","fines"],"The sanction itself."),
+A(0,"Court costs",["court costs","court fees","costs"],"Charged on top of fines."),
+A(0,"Restitution",["restitution"],"Repays the victim's losses; the one payment directly tied to repair."),
+A(1,"Supervision fees",["supervision fee","supervision fees","probation fee","probation fees","parole fee"],"Monthly fees for being supervised. Your classmates thought of this too."),
+A(2,"Drug test fees",["drug test fee","drug testing","ua fee","ua"],"Many people pay per test."),
+A(2,"Electronic monitoring fees",["ankle monitor fee","monitor fee","gps fee","electronic monitoring","ankle monitor"],"Daily monitoring costs are often charged to the person wearing the device."),
+A(2,"Treatment and classes",["treatment","classes","counseling","programs","evaluation","assessment fee"],"Required programs are frequently self-pay."),
+A(3,"Public defender fees",["public defender fee","attorney fee","indigent defense fee","application fee"],"Some states charge people for their court-appointed lawyer."),
+A(3,"DNA database fee",["dna fee","dna","dna database fee"],"Many states charge a fee to collect a DNA sample after conviction."),
+A(4,"Pay-to-stay jail fees",["pay to stay","jail fees","booking fee","room and board"],"Some jurisdictions bill people for their own jail time."),
+A(4,"Ignition interlock costs",["interlock","ignition interlock"],"Installation plus monthly calibration."),
+A(5,"Polygraph exam fees",["polygraph","polygraph fee","lie detector"],"In some sex-offense supervision models, the person pays for required polygraph exams.")]}
+];
+const $=s=>document.querySelector(s),stage=$('#stage'),tabs=$('#tabs');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>(' '+String(s).toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ').replace(/\b(the|a|an)\b/g,' ')+' ').replace(/\s+/g,' ').trim();
+function lev(a,b){const m=a.length,n=b.length;if(Math.abs(m-n)>2)return 9;let p=[...Array(n+1).keys()];for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+function match(input,ans){const s=norm(input);if(!s)return null;let best=null,bs=0;
+ for(const a of ans)for(const k0 of a.k){const k=norm(k0);let sc=0;
+  if(s===k)sc=4+k.length/100;
+  else if(k.length>=3&&(' '+s+' ').includes(' '+k+' '))sc=3+k.length/100;
+  else if(k.length>=6&&lev(s,k)<=2)sc=2;
+  else if(s.length>=6&&k.includes(s))sc=1;
+  if(sc>bs){bs=sc;best=a}}
+ return best}
+let ROUND=[],i=0,res=[],timer=null,left=0,limit=25;
+try{limit=+(localStorage.getItem('oicLimit')??25)}catch(e){}
+function shuffle(a){a=a.slice();for(let j=a.length-1;j>0;j--){const r=Math.floor(Math.random()*(j+1));[a[j],a[r]]=[a[r],a[j]]}return a}
+function drawTabs(){tabs.innerHTML=ROUND.length?ROUND.map((p,j)=>{const r=res[j];return `<div class="tab ${j===i&&!r?'now':''} ${r&&r.t!=null?'t'+r.t:''}">File ${j+1}<b>${r?(r.pts||'0'):''}</b></div>`}).join(''):''}
+function home(){clearInterval(timer);ROUND=[];res=[];drawTabs();
+ stage.innerHTML=`<h2 style="font-size:clamp(28px,4vw,40px)">Pull seven case files. Go deep.</h2>
+ <p>Each dive draws 7 prompts on alternatives to incarceration: restorative justice, probation and parole, community corrections, diversion, reentry, and the law behind them. Type one answer per prompt before the clock runs out. Any correct answer scores, but the rarer it is, the more it is worth.</p>
+ <div class="tiers">${TIERS.map((t,j)=>`<div class="tier t${j}"><strong>${t.p} · ${t.n}</strong>${t.d}</div>`).join('')}</div>
+ <div class="how"><div><strong>Play solo</strong><br>Students play on their own devices, then compare scores.</div><div><strong>Play as a class</strong><br>Project it. Teams huddle, shout one answer, you type it in.</div><div><strong>Instructor call</strong><br>If the bank misses a good answer, award a tier yourself. Your call is final.</div></div>
+ <div class="row" style="margin-top:16px"><button class="go" id="start" type="button">Start the dive</button>
+ <label class="sel">Clock <select id="lim"><option value="25">25 seconds</option><option value="45">45 seconds</option><option value="90">90 seconds</option><option value="0">No clock</option></select></label></div>`;
+ $('#lim').value=String(limit);$('#lim').onchange=e=>{limit=+e.target.value;try{localStorage.setItem('oicLimit',limit)}catch(_){}};
+ $('#start').onclick=start;$('#start').focus()}
+function start(){ROUND=shuffle(BANK).slice(0,7);i=0;res=[];ask()}
+function ring(){const r=46,C=2*Math.PI*r,f=limit?left/limit:1;return `<div class="ring" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--line)" stroke-width="9"/><circle cx="50" cy="50" r="${r}" fill="none" stroke="${left<=5&&limit?'#E8000D':'#0051BA'}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-f)}"/></svg><span>${limit?left:'∞'}</span></div>`}
+function ask(){const p=ROUND[i];left=limit;drawTabs();
+ stage.innerHTML=`<div class="play"><div><p class="cat">Case file ${i+1} of 7 · ${esc(p.c)}</p><h2 class="prompt">${esc(p.q)}</h2><p class="hint">One answer. Skip the obvious if you can.</p></div><div id="rg">${ring()}</div></div>
+ <form class="ans" id="f"><label class="sr" for="in">Your answer</label><input type="text" id="in" autocomplete="off" placeholder="Type your answer"><button class="go" type="submit">Lock it in</button><button class="plain" type="button" id="skip">Pass</button></form>`;
+ const inp=$('#in');inp.focus();
+ $('#f').onsubmit=e=>{e.preventDefault();if(inp.value.trim())judge(inp.value)};
+ $('#skip').onclick=()=>judge('');
+ clearInterval(timer);if(limit)timer=setInterval(()=>{left--;$('#rg').innerHTML=ring();if(left<=0)judge(inp.value)},1000)}
+function judge(v){clearInterval(timer);const p=ROUND[i],m=v.trim()?match(v,p.a):null;
+ res[i]={q:p.q,said:v.trim(),t:m?m.t:null,pts:m?TIERS[m.t].p:0,hit:m};reveal()}
+function reveal(){const p=ROUND[i],r=res[i];drawTabs();
+ const top=r.t==null?-1:r.t;
+ const deeper=p.a.filter(a=>a.t>top&&a!==r.hit).sort((a,b)=>b.t-a.t);
+ const pick=[];const seen=new Set();for(const a of deeper){if(!seen.has(a.t)){pick.push(a);seen.add(a.t)}if(pick.length===3)break}
+ let head;
+ if(r.hit)head=`<div class="badge t${r.t} pop">+${r.pts} <small>${TIERS[r.t].n}</small></div><p class="why"><strong>${esc(r.hit.n)}.</strong> ${esc(r.hit.x)}</p>`;
+ else head=`<div class="badge miss pop">${r.said?'Not in the case file':'Pass'} <small>0</small></div>${r.said?`<p class="why">You said <strong>${esc(r.said)}</strong>. The answer bank did not recognize it.</p>`:''}`;
+ const call=(!r.hit&&r.said)?`<div class="call"><p>Instructor call: is it right? Award a tier.</p><div class="row">${TIERS.map((t,j)=>`<button type="button" class="t${j}" data-t="${j}">${t.p} ${t.n}</button>`).join('')}</div></div>`:'';
+ stage.innerHTML=`<p class="cat">Case file ${i+1} of 7 · ${esc(p.c)}</p><h2 class="prompt" style="font-size:clamp(22px,3vw,30px)">${esc(p.q)}</h2><div class="reveal">${head}${call}
+ ${pick.length?`<h3 style="font-size:20px;margin-top:14px">${r.t===5?'Nothing deeper. Well played.':'Deeper in the file'}</h3><ul class="deeper">${pick.map(a=>`<li><span class="pill t${a.t}">${TIERS[a.t].p}</span><div><strong>${esc(a.n)}.</strong> ${esc(a.x)}</div></li>`).join('')}</ul>`:'<p><strong>Nothing deeper. Well played.</strong></p>'}
+ <div class="row" style="margin-top:14px"><button class="go" id="next" type="button">${i<6?'Next case file':'Close the caseload'}</button></div></div>`;
+ stage.querySelectorAll('.call button').forEach(b=>b.onclick=()=>{const t=+b.dataset.t;r.t=t;r.pts=TIERS[t].p;r.hit={n:r.said,x:'Accepted by instructor call.',t};reveal()});
+ $('#next').onclick=()=>{i++;i<7?ask():end()};$('#next').focus()}
+function end(){drawTabs();const total=res.reduce((s,r)=>s+r.pts,0);
+ const best=res.filter(r=>r.t!=null).sort((a,b)=>b.t-a.t)[0];
+ const rank=total>=500?'Deep Case File clearance':total>=320?'Field-ready':total>=160?'Working caseload':'Fresh off intake';
+ const line=`One in a Caseload: ${total}/700. `+res.map(r=>r.t==null?'⬜':['⚪','🔵','🟦','🔷','🟣','🔴'][r.t]).join('');
+ stage.innerHTML=`<p class="cat">Caseload closed</p><div class="score pop">${total}<span style="font-size:.4em;color:var(--soft)"> / 700</span></div><h2 style="font-size:clamp(24px,3.4vw,34px);margin-top:8px">${rank}</h2>
+ ${best?`<p>Deepest pull: <strong>${esc(best.hit.n)}</strong> (${TIERS[best.t].n}).</p>`:''}
+ <ul class="sum">${res.map(r=>`<li><span>${esc(r.q)}<br><span style="color:var(--soft)">${r.said?esc(r.said):'Passed'}</span></span><span class="pill ${r.t!=null?'t'+r.t:'miss'}" style="align-self:center">${r.pts}</span></li>`).join('')}</ul>
+ <div class="row"><button class="go" id="again" type="button">Dive again</button><button class="plain" id="copy" type="button">Copy my result</button><span id="cs" role="status"></span></div>`;
+ $('#again').onclick=start;$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(line);$('#cs').textContent='Copied.'}catch(e){$('#cs').textContent=line}}}
+$('#keyBody').innerHTML=BANK.map(p=>`<div class="keyp"><h3>${esc(p.q)}</h3><ul>${p.a.slice().sort((a,b)=>a.t-b.t).map(a=>`<li><span class="pill t${a.t}">${TIERS[a.t].p}</span> <strong>${esc(a.n)}</strong>: ${esc(a.x)}</li>`).join('')}</ul></div>`).join('');
+$('#homeBtn').onclick=home;
+home();
+}
+</script>
+</body>
+</html>
